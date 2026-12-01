@@ -1,7 +1,12 @@
 import os
 
-# Must be set before app imports so create_engine() doesn't fail if .env is absent
-os.environ.setdefault("DATABASE_URL", "postgresql://user:pass@localhost/testdb")
+# Must be set before app imports: config.py reads these at import time
+os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://user:pass@localhost/testdb")
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key")
+os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+os.environ.setdefault("REFRESH_TOKEN_EXPIRE_DAYS", "7")
+os.environ.setdefault("MAILTRAP_USERNAME", "test")
+os.environ.setdefault("MAILTRAP_PASSWORD", "test")
 
 import pytest
 from datetime import date
@@ -11,6 +16,14 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.db import get_db
 from app.core.security import get_current_user
+from app.core.rate_limit import limiter
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    """Rate-limit counters are global; reset them so tests don't throttle each other."""
+    limiter.reset()
+    yield
 
 
 def make_mock_user(role_id: int = 1, user_id: int = 1, email: str = "test@example.com") -> MagicMock:
