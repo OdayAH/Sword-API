@@ -8,7 +8,7 @@ from app.db import get_db
 from app.models.user import User
 from app.schemas import UserCreate, UserResponse, UserUpdate
 from app.services.token_service import issue_and_store_tokens
-from app.core.security import get_current_user
+from app.core.security import get_current_user, hash_password
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -50,7 +50,7 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
         new_user = User(
             name=user.name,
             email=user.email,
-            password=user.password,
+            password=hash_password(user.password),
             date_of_birth=user.date_of_birth,
             phone=user.phone,
             role_id=user.role_id,

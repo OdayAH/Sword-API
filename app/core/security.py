@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional, TypedDict, Literal
 
+import bcrypt
 from jose import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -12,6 +13,25 @@ from app.core.config import JWT_SECRET_KEY, JWT_ALGORITHM
 from app.db import get_db
 
 security = HTTPBearer()
+
+
+# bcrypt only uses the first 72 bytes of a password; truncate explicitly so
+# behaviour is the same across bcrypt versions (newer ones raise instead).
+_BCRYPT_MAX_BYTES = 72
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8")[:_BCRYPT_MAX_BYTES], bcrypt.gensalt()).decode("utf-8")
+
+
+def is_password_hash(value: str) -> bool:
+    return value.startswith(("$2a$", "$2b$", "$2y$"))
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    if not hashed or not is_password_hash(hashed):
+        return False
+    return bcrypt.checkpw(password.encode("utf-8")[:_BCRYPT_MAX_BYTES], hashed.encode("utf-8"))
 
 
 class TokenClaims(TypedDict, total=False):
