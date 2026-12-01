@@ -21,3 +21,10 @@ venv/
 Thumbs.db
 /.vs
 /CLAUDE.md
+
+# Per-user tool and IDE settings
+/.claude/settings.local.json
+*.user
+
+# Uploaded files created at runtime
+/uploads/

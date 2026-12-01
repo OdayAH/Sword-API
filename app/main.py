@@ -14,7 +14,11 @@ from app.api.routers.requests import router as requests_router
 from app.api.auth import router as auth_router
 from app.core.rate_limit import limiter, rate_limit_exceeded_handler
 
-app = FastAPI()
+app = FastAPI(
+    title="SWORD API",
+    description="Backend for SWORD, a services marketplace where providers list services and customers request them.",
+    version="1.0.0",
+)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
